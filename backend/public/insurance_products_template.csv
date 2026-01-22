@@ -1,0 +1,4 @@
+name,provider,type,basePremium,minAge,maxAge,coverageHospital,coverageExtras,coverageDental,coverageOptical,coveragePhysio,excessAmount,annualLimit,studentDiscount,familyDiscount,description,features
+Basic Hospital Plan,Medibank,Hospital,150.50,18,65,1,0,0,0,0,500,50000,10,15,"Basic hospital cover for everyday health needs","Private hospital cover|Emergency ambulance|No waiting period|24/7 support"
+Premium Extras Plan,Bupa,Extras,85.00,18,70,0,1,1,1,1,0,2000,0,20,"Comprehensive extras cover including dental and optical","Dental checkups|Optical services|Physiotherapy|Massage therapy"
+Complete Combined Plan,HCF,Combined,220.00,25,60,1,1,1,1,0,750,100000,5,10,"All-in-one hospital and extras coverage","Full hospital cover|Dental and optical|Physio included|Premium services"

@@ -1,0 +1,59 @@
+services:
+  # Backend service
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: insurance-llm-backend
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./backend/.env
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - DATABASE_PATH=/app/data/insurance.db
+      - JWT_SECRET=${JWT_SECRET:-demo-jwt-secret-change-in-production}
+    volumes:
+      # Mount source code (for hot-reloading)
+      - ./backend/src:/app/src
+      - ./backend/data:/app/data
+      # Exclude node_modules (use the one in the container)
+      - /app/node_modules
+    restart: unless-stopped
+    networks:
+      - insurance-network
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/health', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Frontend service
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: insurance-llm-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - NODE_ENV=development
+      - VITE_API_URL=http://backend:3000
+    volumes:
+      # Mount source code (for hot-reloading)
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
+      # Exclude node_modules
+      - /app/node_modules
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - insurance-network
+
+networks:
+  insurance-network:
+    driver: bridge
