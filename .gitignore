@@ -180,3 +180,7 @@ gemini-*.json
 .bard/
 *.bard.md
 
+
+# secrets
+/backend/src/google-credentials.json
+
