@@ -71,8 +71,8 @@ web_modules/
 .yarn-integrity
 
 # dotenv environment variable files
-# .env
-# .env.*
+.env
+.env.*
 !.env.example
 
 # parcel-bundler cache (https://parceljs.org/)
@@ -183,4 +183,5 @@ gemini-*.json
 
 # secrets
 /backend/src/google-credentials.json
+google-credentials.json
 

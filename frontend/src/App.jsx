@@ -39,9 +39,27 @@ const MedicalPrivateRoute = ({ children }) => {
   return token ? children : <Navigate to="/medical-login" />;
 };
 
+const DisclaimerBanner = () => (
+  <div
+    role="note"
+    style={{
+      padding: '8px 16px',
+      background: '#fff7e6',
+      borderBottom: '1px solid #ffd591',
+      color: '#5c3b00',
+      fontSize: 13,
+      lineHeight: 1.45,
+      textAlign: 'center'
+    }}
+  >
+    For Australian users only. This demo provides general information and does not provide medical, legal, financial, or insurance advice. Verify policy details with the insurer's official website.
+  </div>
+);
+
 function App() {
   return (
     <BrowserRouter>
+      <DisclaimerBanner />
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
@@ -149,4 +167,3 @@ function App() {
 }
 
 export default App;
-

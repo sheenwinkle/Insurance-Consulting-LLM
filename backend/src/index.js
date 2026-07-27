@@ -26,6 +26,7 @@ import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const frontendDistPath = path.join(__dirname, '..', 'frontend', 'dist');
 
 const app = express();
 
@@ -57,6 +58,22 @@ app.use('/api/cost-calculator', costCalculatorRoutes);
 app.use('/api/medical-auth', medicalAuthRoutes); // Medical staff authentication
 app.use('/api/medical', medicalApiRoutes); // Medical staff features
 app.use('/api/provider-analytics', providerAnalyticsRoutes); // Insurance provider analytics
+
+if (config.nodeEnv === 'production') {
+  if (fs.existsSync(frontendDistPath)) {
+    app.use(express.static(frontendDistPath));
+
+    app.get('*', (req, res, next) => {
+      if (req.path.startsWith('/api') || req.path === '/health') {
+        return next();
+      }
+
+      return res.sendFile(path.join(frontendDistPath, 'index.html'));
+    });
+  } else {
+    console.warn(`[WARN] Frontend build directory not found: ${frontendDistPath}`);
+  }
+}
 
 // Error handling middleware
 app.use(errorHandler);
@@ -159,4 +176,3 @@ async function startServer() {
 startServer();
 
 export default app;
-

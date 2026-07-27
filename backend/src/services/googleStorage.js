@@ -1,16 +1,28 @@
 import { Storage } from '@google-cloud/storage';
 import path from 'path';
 import { fileURLToPath } from 'url'; // Needed for __filename and __dirname in ES modules
+import fs from 'fs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Initialize storage client with explicit keyFilename
-const storage = new Storage({
-  keyFilename: path.join(__dirname, '..', 'google-credentials.json') // Path to your service account key file
-});
+function createStorageClient() {
+  if (process.env.GOOGLE_CLOUD_CREDENTIALS_JSON) {
+    return new Storage({
+      credentials: JSON.parse(process.env.GOOGLE_CLOUD_CREDENTIALS_JSON)
+    });
+  }
 
-const bucketName = 'insurance-llm-bucket'; // <-- IMPORTANT: Replace with your bucket name
+  const localCredentialsPath = path.join(__dirname, '..', 'google-credentials.json');
+  if (fs.existsSync(localCredentialsPath)) {
+    return new Storage({ keyFilename: localCredentialsPath });
+  }
+
+  return new Storage();
+}
+
+const storage = createStorageClient();
+const bucketName = process.env.GOOGLE_CLOUD_STORAGE_BUCKET || 'insurance-llm-bucket';
 const bucket = storage.bucket(bucketName);
 
 export const uploadImage = (file) => new Promise((resolve, reject) => {
