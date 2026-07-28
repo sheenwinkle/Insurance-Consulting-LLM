@@ -8,7 +8,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // Clear and repopulate database
-export async function seedDatabase() {
+export async function seedDatabase(options = {}) {
+  const { includeDemoAccounts = true } = options;
   console.log('Starting database seeding...');
 
   const dbPath = path.join(__dirname, '../../data/insurance.db');
@@ -32,6 +33,9 @@ export async function seedDatabase() {
   db.exec('DELETE FROM insurance_providers'); // Clear insurance providers table
   db.exec('DELETE FROM medical_staff');       // Clear medical staff table
 
+  let demoProviderId = null;
+
+  if (includeDemoAccounts) {
   // 1. Create test user
   const hashedPassword = await bcrypt.hash('123456', 10);
   const insertUser = db.prepare('INSERT INTO users (username, password, email) VALUES (?, ?, ?)');
@@ -41,8 +45,11 @@ export async function seedDatabase() {
   // 2. Create test insurance provider
   const insertProvider = db.prepare('INSERT INTO insurance_providers (username, password, email, company_name) VALUES (?, ?, ?, ?)');
   insertProvider.run('demo provider', hashedPassword, 'provider@example.com', 'Demo Insurance Company');
-  const demoProviderId = db.prepare('SELECT id FROM insurance_providers WHERE username = ?').get('demo provider').id;
+  demoProviderId = db.prepare('SELECT id FROM insurance_providers WHERE username = ?').get('demo provider').id;
   console.log('✅ Created test insurance provider: demo provider / 123456 (ID: ' + demoProviderId + ')');
+  } else {
+    console.log('[INFO] Skipping demo accounts and fixed-password sample users');
+  }
 
   // 3. Populate insurance products data
   const insuranceProducts = [
@@ -235,6 +242,7 @@ export async function seedDatabase() {
 
   console.log(`✅ Populated ${insuranceProducts.length} insurance products`);
 
+  if (includeDemoAccounts) {
   // 4. Create test user profile
   const demoUserId = db.prepare('SELECT id FROM users WHERE username = ?').get('demo').id;
   db.prepare(`
@@ -371,6 +379,7 @@ export async function seedDatabase() {
       }
     }
     console.log(`✅ Created ${moreDataCount} additional demo data entries for demo provider`);
+  }
   }
 
   // Populate medical costs data (Common Australian medical conditions)

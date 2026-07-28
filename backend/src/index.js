@@ -29,6 +29,8 @@ const __dirname = path.dirname(__filename);
 const frontendDistPath = path.join(__dirname, '..', 'frontend', 'dist');
 
 const app = express();
+const shouldCreateDemoAccounts =
+  config.nodeEnv !== 'production' || process.env.SEED_DEMO_ACCOUNTS === 'true';
 
 // Middleware
 app.use(cors());
@@ -127,7 +129,7 @@ async function checkAndSeedDatabase() {
 
   if (productsCount.count === 0) {
     console.log('[INFO] No insurance products found, running seed...');
-    await seedDatabase();
+    await seedDatabase({ includeDemoAccounts: shouldCreateDemoAccounts });
     console.log('[OK] Database seeding completed');
   } else {
     console.log(`[OK] Database already has ${productsCount.count} insurance products, skipping seed`);
@@ -144,14 +146,14 @@ async function startServer() {
     // Check and seed database if needed
     await checkAndSeedDatabase();
 
-    // Ensure test user exists (for Docker environment)
-    await ensureDefaultUser();
-
-    // Ensure test insurance provider exists
-    await ensureDefaultProvider();
-
-    // Ensure test medical staff exists
-    await ensureDefaultMedicalStaff();
+    if (shouldCreateDemoAccounts) {
+      // Ensure local demo accounts exist for development and classroom demos.
+      await ensureDefaultUser();
+      await ensureDefaultProvider();
+      await ensureDefaultMedicalStaff();
+    } else {
+      console.log('[INFO] Production mode: skipping default demo accounts');
+    }
 
     // Start server
     app.listen(config.port, () => {
