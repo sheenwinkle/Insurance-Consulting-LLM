@@ -1,13 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ProChat } from '@ant-design/pro-chat';
-import { Layout, Button, message, Avatar, Typography, Space, Card } from 'antd';
-import { ArrowLeftOutlined, SwapOutlined, UserOutlined } from '@ant-design/icons';
+import { Button, Card, Layout, message, Space, Tag } from 'antd';
 import { sendCompareMessage, getUserProfile, listProducts, seedInsuranceData } from '../services/api';
 import { getCurrentUser } from '../services/auth';
+import AppHeader from '../components/AppHeader';
 
-const { Header, Content } = Layout;
-const { Title } = Typography;
+const { Content } = Layout;
 
 export default function CompareAgent() {
   const navigate = useNavigate();
@@ -35,10 +34,8 @@ export default function CompareAgent() {
       try {
         let resp = await listProducts({});
         if (resp?.success && Array.isArray(resp.data) && resp.data.length === 0) {
-          // No products available; trigger seed then reload
           const seedResp = await seedInsuranceData(false);
           if (seedResp?.success) {
-            message.success('No data found. Auto-seeded demo data.');
             resp = await listProducts({});
           }
         }
@@ -65,9 +62,8 @@ export default function CompareAgent() {
       if (response.success) {
         if (!sessionId) setSessionId(response.data.sessionId);
         return new Response(response.data.message);
-      } else {
-        throw new Error(response.error?.message || 'Failed to send');
       }
+      throw new Error(response.error?.message || 'Failed to send');
     } catch (error) {
       message.error(error.message || 'Failed to send, please retry');
       throw error;
@@ -76,9 +72,9 @@ export default function CompareAgent() {
 
   const templates = [
     'Compare Bupa Basic Hospital and Medibank Basic Hospital',
-    'Compare AHM Comprehensive Extras, NIB Standard Extras, HCF Top Hospital',
-    'Compare Allianz OSHC and Medibank OSHC (for international students)',
-    'Budget around $50/month: compare two entry-level hospital plans for a 25-year-old'
+    'Compare AHM Comprehensive Extras, NIB Standard Extras, and HCF Top Hospital',
+    'Compare Allianz OSHC and Medibank OSHC for international students',
+    'Budget around $50/month: compare entry-level hospital plans for a 25-year-old'
   ];
 
   const prefillTemplate = (text) => {
@@ -104,97 +100,82 @@ export default function CompareAgent() {
   };
 
   return (
-    <Layout style={{ height: '100vh' }}>
-      <Header
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          background: '#fff',
-          borderBottom: '1px solid #f0f0f0',
-          padding: '0 24px'
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/chat')}>
-            Back
-          </Button>
-          <Title level={4} style={{ margin: 0, color: '#1890ff' }}>
-            <SwapOutlined style={{ marginRight: 8 }} />
-            Insurance Comparison
-          </Title>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Avatar size={32} src={avatarUrl} icon={<UserOutlined />} />
-          <span>{currentUser?.username}</span>
-        </div>
-      </Header>
+    <Layout className="app-layout chat-page">
+      <AppHeader
+        title="Insurance comparison"
+        subtitle="Structured side-by-side policy analysis"
+        currentUser={currentUser}
+        avatarUrl={avatarUrl}
+        navigate={navigate}
+        showMainNav={false}
+        backLabel="Back to advisor"
+        onBack={() => navigate('/chat')}
+      />
 
-      <Content style={{ padding: 24, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-        <Card size="small" style={{ marginBottom: 12 }}>
-          <div style={{ marginBottom: 8, fontWeight: 500 }}>Quick Templates</div>
-          {hotProducts.length > 0 && (
-            <>
-              <div style={{ marginBottom: 6 }}>Hot Products</div>
-              <Space wrap style={{ marginBottom: 8 }}>
-                {hotProducts.map((p, idx) => {
-                  const other = hotProducts[(idx + 1) % hotProducts.length] || p;
-                  const text = `Compare ${p.name} and ${other.name}`;
-                  return (
-                    <Button key={p.id || `${p.name}-${idx}`} size="small" onClick={() => prefillTemplate(text)}>
-                      {p.provider ? `${p.provider} · ${p.name}` : p.name}
-                    </Button>
-                  );
-                })}
+      <Content className="app-content" style={{ minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+        <Card size="small" style={{ marginBottom: 14 }}>
+          <Space direction="vertical" size="small" style={{ width: '100%' }}>
+            {hotProducts.length > 0 && (
+              <div>
+                <Tag color="cyan">Products loaded</Tag>
+                <Space wrap style={{ marginTop: 8 }}>
+                  {hotProducts.map((p, idx) => {
+                    const other = hotProducts[(idx + 1) % hotProducts.length] || p;
+                    const text = `Compare ${p.name} and ${other.name}`;
+                    return (
+                      <Button key={p.id || `${p.name}-${idx}`} size="small" onClick={() => prefillTemplate(text)}>
+                        {p.provider ? `${p.provider}: ${p.name}` : p.name}
+                      </Button>
+                    );
+                  })}
+                </Space>
+              </div>
+            )}
+
+            {commonCombos.length > 0 && (
+              <div>
+                <Tag color="geekblue">Common pairs</Tag>
+                <Space wrap style={{ marginTop: 8 }}>
+                  {commonCombos.map((pair, idx) => {
+                    const [a, b] = pair;
+                    const text = `Compare ${a.name} and ${b.name}`;
+                    return (
+                      <Button key={`${a.id}-${b.id}-${idx}`} size="small" onClick={() => prefillTemplate(text)}>
+                        {a.name} vs {b.name}
+                      </Button>
+                    );
+                  })}
+                </Space>
+              </div>
+            )}
+
+            <div>
+              <Tag>Examples</Tag>
+              <Space wrap style={{ marginTop: 8 }}>
+                {templates.map((t, idx) => (
+                  <Button key={`tpl-${idx}`} size="small" onClick={() => prefillTemplate(t)}>
+                    {t}
+                  </Button>
+                ))}
               </Space>
-            </>
-          )}
-          {commonCombos.length > 0 && (
-            <>
-              <div style={{ marginBottom: 6 }}>Common Combos</div>
-              <Space wrap style={{ marginBottom: 8 }}>
-                {commonCombos.map((pair, idx) => {
-                  const [a, b] = pair;
-                  const text = `Compare ${a.name} and ${b.name}`;
-                  return (
-                    <Button key={`${a.id}-${b.id}-${idx}`} size="small" onClick={() => prefillTemplate(text)}>
-                      {a.name} vs {b.name}
-                    </Button>
-                  );
-                })}
-              </Space>
-            </>
-          )}
-          <div style={{ marginBottom: 6 }}>Examples</div>
-          <Space wrap>
-            {templates.map((t, idx) => (
-              <Button key={`tpl-${idx}`} size="small" onClick={() => prefillTemplate(t)}>
-                {t}
-              </Button>
-            ))}
+            </div>
           </Space>
         </Card>
 
-        <div ref={chatWrapRef} style={{ flex: 1, minHeight: 0 }}>
+        <div ref={chatWrapRef} className="chat-stage" style={{ flex: 1, minHeight: 0 }}>
           <ProChat
             request={handleRequest}
-            helloMessage={
-              'Hi! I am your Insurance Comparison Agent.\n' +
-              'I can compare 2-4 specific products and produce a structured report (differences, suitability, recommendations).\n\n' +
-              'Examples:\n' +
-              '- Compare Bupa Basic Hospital and Medibank Basic Hospital\n' +
-              '- Compare AHM Comprehensive Extras, NIB Standard Extras, HCF Top Hospital\n\n' +
-              'You can also paste product names directly, and I will recognize them.'
-            }
-            placeholder="Type 2-4 product names to compare..."
-            assistantMeta={{ avatar: '⚖️', title: 'Comparison Agent' }}
-            userMeta={{ avatar: avatarUrl || '👤', title: currentUser?.username || 'User' }}
+            helloMessage={`I can compare 2 to 4 Australian health insurance products and produce a structured report.
+
+Send product names, insurer names, or a scenario. I will compare coverage, likely suitability, premium trade-offs, and points to verify on official insurer pages.`}
+            placeholder="Type 2 to 4 product names to compare..."
+            assistantMeta={{ avatar: 'AI', title: 'Comparison analyst' }}
+            userMeta={{ avatar: avatarUrl || 'You', title: currentUser?.username || 'User' }}
             actions={{ render: () => null }}
             style={{
               height: '100%',
-              background: '#fff',
-              borderRadius: 8,
-              boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+              background: 'transparent',
+              borderRadius: 8
             }}
           />
         </div>
@@ -202,4 +183,3 @@ export default function CompareAgent() {
     </Layout>
   );
 }
-

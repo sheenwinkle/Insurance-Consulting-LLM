@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Form, Input, Button, Card, message } from 'antd';
-import { UserOutlined, LockOutlined } from '@ant-design/icons';
+import { Form, Input, Button, Divider, message } from 'antd';
+import { BankOutlined, LockOutlined, MedicineBoxOutlined, UserOutlined } from '@ant-design/icons';
 import { login } from '../services/auth';
+import AuthShell from '../components/AuthShell';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -13,7 +14,7 @@ const Login = () => {
     try {
       const result = await login(values.username, values.password);
       if (result.success) {
-        message.success('Login successful!');
+        message.success('Signed in');
         navigate('/chat');
       } else {
         message.error(result.error?.message || 'Login failed');
@@ -26,100 +27,49 @@ const Login = () => {
   };
 
   return (
-    <div style={{
-      display: 'flex',
-      justifyContent: 'center',
-      alignItems: 'center',
-      minHeight: '100vh',
-      padding: '16px',
-      background: 'linear-gradient(135deg, #3B82F6 0%, #06B6D4 100%)'
-    }}>
-      <Card
-        style={{
-          width: '100%',
-          maxWidth: 450,
-          boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)'
-        }}
-        title={
-          <div style={{ 
-            textAlign: 'center', 
-            fontSize: 'clamp(18px, 4vw, 22px)', 
-            fontWeight: 'bold',
-            lineHeight: 1.4,
-            padding: '0 8px',
-            wordBreak: 'break-word'
-          }}>
-            Australian Health Insurance AI
-          </div>
-        }
-      >
-        <Form
-          name="login"
-          onFinish={onFinish}
-          autoComplete="off"
-          size="large"
+    <AuthShell title="Sign in" subtitle="Continue to your health cover workspace.">
+      <Form name="login" onFinish={onFinish} autoComplete="off" size="large" layout="vertical">
+        <Form.Item
+          label="Username"
+          name="username"
+          rules={[{ required: true, message: 'Please enter username' }]}
         >
-          <Form.Item
-            name="username"
-            rules={[{ required: true, message: 'Please enter username!' }]}
-          >
-            <Input
-              prefix={<UserOutlined />}
-              placeholder="Username"
-            />
-          </Form.Item>
+          <Input prefix={<UserOutlined />} placeholder="Enter your username" />
+        </Form.Item>
 
-          <Form.Item
-            name="password"
-            rules={[{ required: true, message: 'Please enter password!' }]}
-          >
-            <Input.Password
-              prefix={<LockOutlined />}
-              placeholder="Password"
-            />
-          </Form.Item>
+        <Form.Item
+          label="Password"
+          name="password"
+          rules={[{ required: true, message: 'Please enter password' }]}
+        >
+          <Input.Password prefix={<LockOutlined />} placeholder="Enter your password" />
+        </Form.Item>
 
-          <Form.Item>
-            <Button
-              type="primary"
-              htmlType="submit"
-              loading={loading}
-              block
-            >
-              Login
+        <Form.Item>
+          <Button type="primary" htmlType="submit" loading={loading} block>
+            Sign in
+          </Button>
+        </Form.Item>
+
+        <div style={{ textAlign: 'center' }}>
+          New here? <Link to="/register">Create an account</Link>
+        </div>
+
+        <Divider plain>Professional access</Divider>
+        <div className="portal-links">
+          <Link to="/provider-login">
+            <Button block icon={<BankOutlined />}>
+              Provider
             </Button>
-          </Form.Item>
-
-          <div style={{ textAlign: 'center' }}>
-            Don&apos;t have an account? <Link to="/register">Register now</Link>
-          </div>
-
-          <div style={{ marginTop: 16, textAlign: 'center' }}>
-            <Link to="/provider-login">
-              <Button type="link" style={{ fontSize: 'clamp(12px, 2vw, 14px)' }}>
-                Provider Portal →
-              </Button>
-            </Link>
-          </div>
-
-          <div style={{ marginTop: 16, textAlign: 'center' }}>
-            <Link to="/medical-login">
-              <Button type="link" style={{ fontSize: 'clamp(12px, 2vw, 14px)' }}>
-                Medical Portal →
-              </Button>
-            </Link>
-          </div>
-
-          <div style={{ marginTop: 16, padding: 12, background: '#f0f0f0', borderRadius: 4 }}>
-            <div style={{ fontSize: 12, color: '#666' }}>
-              Test Account:<br />
-              Username: demo<br />
-              Password: 123456
-            </div>
-          </div>
-        </Form>
-      </Card>
-    </div>
+          </Link>
+          <Link to="/medical-login">
+            <Button block icon={<MedicineBoxOutlined />}>
+              Medical
+            </Button>
+          </Link>
+        </div>
+      </Form>
+    </AuthShell>
   );
 };
 

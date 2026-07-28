@@ -42,17 +42,9 @@ const MedicalPrivateRoute = ({ children }) => {
 const DisclaimerBanner = () => (
   <div
     role="note"
-    style={{
-      padding: '8px 16px',
-      background: '#fff7e6',
-      borderBottom: '1px solid #ffd591',
-      color: '#5c3b00',
-      fontSize: 13,
-      lineHeight: 1.45,
-      textAlign: 'center'
-    }}
+    className="app-disclaimer"
   >
-    For Australian users only. This demo provides general information and does not provide medical, legal, financial, or insurance advice. Verify policy details with the insurer's official website.
+    Australia-only demo. General information, not medical, legal, financial, or insurance advice. Confirm policy wording and pricing with the insurer.
   </div>
 );
 

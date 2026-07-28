@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ProChat } from '@ant-design/pro-chat';
-import { Layout, Button, message, Avatar, Typography } from 'antd';
-import { ArrowLeftOutlined, FileTextOutlined, UserOutlined } from '@ant-design/icons';
+import { Layout, message } from 'antd';
 import { sendSummaryMessage, getUserProfile } from '../services/api';
 import { getCurrentUser } from '../services/auth';
+import AppHeader from '../components/AppHeader';
 
-const { Header, Content } = Layout;
-const { Title } = Typography;
+const { Content } = Layout;
 
 const InsuranceSummary = () => {
   const navigate = useNavigate();
@@ -15,7 +14,6 @@ const InsuranceSummary = () => {
   const [avatarUrl, setAvatarUrl] = useState(null);
   const currentUser = getCurrentUser();
 
-  // Fetch user avatar
   useEffect(() => {
     const fetchUserAvatar = async () => {
       try {
@@ -25,7 +23,6 @@ const InsuranceSummary = () => {
         }
       } catch (error) {
         console.error('Failed to fetch user avatar:', error);
-        // Silently fail, use default avatar
       }
     };
 
@@ -34,23 +31,18 @@ const InsuranceSummary = () => {
 
   const handleRequest = async (messages) => {
     try {
-      // Get last user message
       const lastMessage = messages[messages.length - 1];
-
-      // Call Insurance Summary API
       const response = await sendSummaryMessage(lastMessage.content, sessionId);
 
       if (response.success) {
-        // Save session ID
         if (!sessionId) {
           setSessionId(response.data.sessionId);
         }
 
-        // Return AI response
         return new Response(response.data.message);
-      } else {
-        throw new Error(response.error?.message || 'Failed to send');
       }
+
+      throw new Error(response.error?.message || 'Failed to send');
     } catch (error) {
       console.error('Insurance Summary chat error:', error);
       message.error(error.message || 'Failed to send, please try again');
@@ -59,73 +51,48 @@ const InsuranceSummary = () => {
   };
 
   return (
-    <Layout style={{ height: '100vh' }}>
-      <Header
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          background: '#fff',
-          borderBottom: '1px solid #f0f0f0',
-          padding: '0 clamp(12px, 2vw, 24px)',
-          flexWrap: 'wrap',
-          gap: '8px'
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-          <Button
-            icon={<ArrowLeftOutlined />}
-            onClick={() => navigate('/chat')}
-          >
-            Back
-          </Button>
-          <Title level={4} style={{ margin: 0, color: '#1890ff', fontSize: 'clamp(16px, 2.5vw, 20px)' }}>
-            <FileTextOutlined style={{ marginRight: 8 }} />
-            Insurance Summary - Professional Service
-          </Title>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <Avatar
-            size={32}
-            src={avatarUrl}
-            icon={<UserOutlined />}
+    <Layout className="app-layout chat-page">
+      <AppHeader
+        title="Policy summary"
+        subtitle="Plain-English cover notes and product trade-offs"
+        currentUser={currentUser}
+        avatarUrl={avatarUrl}
+        navigate={navigate}
+        showMainNav={false}
+        backLabel="Back to advisor"
+        onBack={() => navigate('/chat')}
+      />
+
+      <Content className="app-content" style={{ minHeight: 0 }}>
+        <div className="chat-stage">
+          <ProChat
+            request={handleRequest}
+            helloMessage={`Share an insurer, product name, or policy tier and I will produce a structured summary.
+
+I can help with:
+1. Key coverage points
+2. Likely exclusions or waiting-period questions to verify
+3. Suitability for students, families, visitors, or workers
+4. Points to confirm on the insurer's official website`}
+            placeholder="Enter a product or insurer to summarize..."
+            assistantMeta={{
+              avatar: 'AI',
+              title: 'Policy analyst'
+            }}
+            userMeta={{
+              avatar: avatarUrl || 'You',
+              title: currentUser?.username || 'User'
+            }}
+            actions={{
+              render: () => null
+            }}
+            style={{
+              height: '100%',
+              background: 'transparent',
+              borderRadius: 8
+            }}
           />
-          <span style={{ fontSize: 'clamp(12px, 1.5vw, 14px)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '150px' }}>
-            {currentUser?.username}
-          </span>
         </div>
-      </Header>
-
-      <Content style={{ padding: 'clamp(12px, 2vw, 24px)', overflow: 'hidden' }}>
-        <ProChat
-          request={handleRequest}
-          helloMessage="Hello! I'm a professional insurance product summary advisor. I can help you:
-1. Summarize key information about specific insurance products (e.g., Allianz OSHC Student Insurance)
-2. Compare different product versions of the same brand (Basic/Medium/Top)
-3. Analyze product coverage, pricing, and target audience
-4. Explain insurance terms and professional terminology
-
-💡 Tip: Please tell me the insurance product name or brand you want to know about.
-Example: &quot;Help me summarize Medibank Basic Hospital&quot;"
-          placeholder="Enter your insurance summary request..."
-          assistantMeta={{
-            avatar: '📋',
-            title: 'Insurance Summary Bot'
-          }}
-          userMeta={{
-            avatar: avatarUrl || '👤',
-            title: currentUser?.username || 'User'
-          }}
-          actions={{
-            render: () => null
-          }}
-          style={{
-            height: '100%',
-            background: '#fff',
-            borderRadius: 8,
-            boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
-          }}
-        />
       </Content>
     </Layout>
   );

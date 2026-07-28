@@ -1,19 +1,24 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Layout, Card, Row, Col, Tag, Button, Spin, message, Typography } from 'antd';
-import { ArrowLeftOutlined, DollarOutlined, SafetyOutlined, FileTextOutlined, StarOutlined } from '@ant-design/icons';
+import { Layout, Card, Row, Col, Tag, Button, Spin, Typography, Space } from 'antd';
+import {
+  ArrowLeftOutlined,
+  DollarOutlined,
+  FileTextOutlined,
+  SafetyOutlined,
+  StarOutlined
+} from '@ant-design/icons';
 
-const { Header, Content } = Layout;
-const { Title, Text, Paragraph } = Typography;
+const { Content } = Layout;
+const { Text, Paragraph } = Typography;
 
 const InsuranceProducts = () => {
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
+  const [loading] = useState(false);
   const [products, setProducts] = useState([]);
 
   useEffect(() => {
-    // Mock insurance product data
-    const mockProducts = [
+    setProducts([
       {
         id: 1,
         name: 'Bupa Basic Health Cover',
@@ -21,9 +26,9 @@ const InsuranceProducts = () => {
         type: 'Hospital Cover',
         price: '$120/mo',
         rating: 4.5,
-        coverage: ['Public Hospital', 'Private Shared Room', 'Emergency'],
-        highlight: 'Great Value',
-        description: 'Suitable for budget-conscious individuals and families, providing basic medical coverage.',
+        coverage: ['Public hospital', 'Private shared room', 'Emergency'],
+        highlight: 'Value',
+        description: 'Entry hospital cover for budget-conscious singles and families.',
         website: 'https://www.bupa.com.au/health-insurance'
       },
       {
@@ -33,9 +38,9 @@ const InsuranceProducts = () => {
         type: 'Hospital + Extras',
         price: '$280/mo',
         rating: 4.8,
-        coverage: ['Public/Private Hospital', 'Dental', 'Optical', 'Physio', 'Psychology'],
+        coverage: ['Hospital', 'Dental', 'Optical', 'Physio', 'Psychology'],
         highlight: 'Comprehensive',
-        description: 'Covers hospital treatment and daily medical services, suitable for families and middle-aged.',
+        description: 'Hospital and everyday extras coverage for broader household needs.',
         website: 'https://www.medibank.com.au/health-insurance/'
       },
       {
@@ -45,9 +50,9 @@ const InsuranceProducts = () => {
         type: 'Hospital Cover',
         price: '$180/mo',
         rating: 4.3,
-        coverage: ['Private Single Room', 'Surgery', 'Rehabilitation'],
-        highlight: 'Private Priority',
-        description: 'Better medical environment and services, suitable for those seeking quality care.',
+        coverage: ['Private room', 'Surgery', 'Rehabilitation'],
+        highlight: 'Private care',
+        description: 'Private-hospital oriented cover for users seeking more choice.',
         website: 'https://www.nib.com.au/health-insurance'
       },
       {
@@ -57,9 +62,9 @@ const InsuranceProducts = () => {
         type: 'Family Cover',
         price: '$450/mo',
         rating: 4.7,
-        coverage: ['Family Coverage', 'Pediatric', 'Maternity', 'Dental', 'Glasses'],
-        highlight: 'Family Choice',
-        description: 'Designed for families, covering all family members\' medical needs.',
+        coverage: ['Family cover', 'Paediatric', 'Maternity', 'Dental', 'Optical'],
+        highlight: 'Family',
+        description: 'A family-focused mix of hospital and extras benefits.',
         website: 'https://www.hcf.com.au/'
       },
       {
@@ -69,9 +74,9 @@ const InsuranceProducts = () => {
         type: 'Basic Cover',
         price: '$85/mo',
         rating: 4.0,
-        coverage: ['Public Hospital', 'Basic Emergency', 'Ambulance'],
-        highlight: 'Best Value',
-        description: 'Most economical health insurance option, meets Medicare Levy exemption requirements.',
+        coverage: ['Public hospital', 'Emergency', 'Ambulance'],
+        highlight: 'Budget',
+        description: 'Lower-cost cover for users who mainly need basic hospital protection.',
         website: 'https://www.ahm.com.au/health-insurance'
       },
       {
@@ -81,67 +86,50 @@ const InsuranceProducts = () => {
         type: 'Premium Cover',
         price: '$380/mo',
         rating: 4.9,
-        coverage: ['Top Private Hospitals', 'Choose Doctor', 'All Surgery', 'Full Dental', 'Overseas Emergency'],
-        highlight: 'Premium Service',
-        description: 'Highest level health insurance, providing comprehensive coverage and premium medical services.',
+        coverage: ['Top hospitals', 'Doctor choice', 'Surgery', 'Dental', 'Emergency overseas'],
+        highlight: 'Premium',
+        description: 'Broader private coverage and extras for users prioritising choice.',
         website: 'https://www.medibank.com.au/health-insurance/'
       }
-    ];
-
-    setProducts(mockProducts);
+    ]);
   }, []);
-
-  const getRatingColor = (rating) => {
-    if (rating >= 4.5) return '#52c41a';
-    if (rating >= 4.0) return '#1890ff';
-    return '#faad14';
-  };
 
   const getTypeColor = (type) => {
     const colors = {
-      'Hospital Cover': 'blue',
-      'Hospital + Extras': 'purple',
+      'Hospital Cover': 'cyan',
+      'Hospital + Extras': 'geekblue',
       'Family Cover': 'green',
-      'Basic Cover': 'orange',
-      'Premium Cover': 'gold'
+      'Basic Cover': 'gold',
+      'Premium Cover': 'volcano'
     };
     return colors[type] || 'default';
   };
 
   return (
-    <Layout style={{ minHeight: '100vh', background: '#f0f2f5' }}>
-      <Header
-        style={{
-          background: '#fff',
-          borderBottom: '1px solid #f0f0f0',
-          padding: '0 clamp(12px, 2vw, 24px)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '8px'
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-          <Button
-            icon={<ArrowLeftOutlined />}
-            onClick={() => navigate('/chat')}
-          >
-            Back to Chat
-          </Button>
-          <Title level={3} style={{ margin: 0, color: '#1890ff', fontSize: 'clamp(18px, 3vw, 24px)' }}>
-            <SafetyOutlined style={{ marginRight: 8 }} />
-            Browse Insurance Products
-          </Title>
+    <Layout className="app-layout">
+      <header className="app-header">
+        <div className="app-brand">
+          <span className="brand-mark">
+            <SafetyOutlined />
+          </span>
+          <div>
+            <h1>Product directory</h1>
+            <p>Representative Australian health cover options</p>
+          </div>
         </div>
-      </Header>
+        <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/chat')}>
+          Back to advisor
+        </Button>
+      </header>
 
-      <Content style={{ padding: 'clamp(12px, 2vw, 24px)' }}>
-        <div style={{ marginBottom: 24 }}>
-          <Paragraph style={{ fontSize: 'clamp(14px, 2vw, 16px)', color: '#666' }}>
-            Browse our curated Australian health insurance products. Each product offers different coverage and pricing options.
-            Click on product cards for more details, or return to chat for AI-recommended insurance plans.
-          </Paragraph>
+      <Content className="app-content">
+        <div className="content-intro">
+          <div className="page-kicker">Browse plans</div>
+          <h2>Scan cover types, price ranges, and insurer links.</h2>
+          <p>
+            These cards are a curated reference layer for the demo. Use them as a starting point,
+            then confirm live benefits, exclusions, waiting periods, and premiums on the insurer's website.
+          </p>
         </div>
 
         {loading ? (
@@ -149,73 +137,61 @@ const InsuranceProducts = () => {
             <Spin size="large" tip="Loading insurance products..." />
           </div>
         ) : (
-          <Row gutter={[16, 16]}>
-            {products.map(product => (
+          <Row gutter={[18, 18]}>
+            {products.map((product) => (
               <Col xs={24} sm={12} lg={8} key={product.id}>
                 <Card
                   hoverable
+                  className="product-card"
                   style={{ height: '100%' }}
                   cover={
-                    <div
-                      style={{
-                        background: 'linear-gradient(135deg, #3B82F6 0%, #06B6D4 100%)',
-                        height: 120,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        color: '#fff',
-                        fontSize: 24,
-                        fontWeight: 'bold'
-                      }}
-                    >
-                      {product.provider}
+                    <div className="product-hero">
+                      <span>{product.provider}</span>
+                      <strong>{product.highlight}</strong>
                     </div>
                   }
                 >
-                  <div style={{ marginBottom: 12 }}>
-                    <Title level={4} style={{ marginBottom: 8 }}>
-                      {product.name}
-                    </Title>
-                    <div style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
-                      <Tag color={getTypeColor(product.type)}>{product.type}</Tag>
-                      <Tag color="red">{product.highlight}</Tag>
-                      <Tag color={getRatingColor(product.rating)}>
-                        <StarOutlined /> {product.rating}
-                      </Tag>
+                  <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+                    <div>
+                      <Text strong style={{ display: 'block', fontSize: 18, lineHeight: 1.3 }}>
+                        {product.name}
+                      </Text>
+                      <Space wrap style={{ marginTop: 10 }}>
+                        <Tag color={getTypeColor(product.type)}>{product.type}</Tag>
+                        <Tag icon={<StarOutlined />}>{product.rating}</Tag>
+                      </Space>
                     </div>
-                  </div>
 
-                  <Paragraph style={{ color: '#666', minHeight: 60 }}>
-                    {product.description}
-                  </Paragraph>
+                    <Paragraph className="muted" style={{ minHeight: 48, marginBottom: 0 }}>
+                      {product.description}
+                    </Paragraph>
 
-                  <div style={{ marginBottom: 16 }}>
-                    <Text strong style={{ fontSize: 24, color: '#1890ff' }}>
+                    <div className="price-line">
                       <DollarOutlined /> {product.price}
-                    </Text>
-                  </div>
+                    </div>
 
-                  <div style={{ marginBottom: 16 }}>
-                    <Text strong style={{ display: 'block', marginBottom: 8 }}>
-                      <SafetyOutlined /> Coverage:
-                    </Text>
-                    {product.coverage.map((item, index) => (
-                      <Tag key={index} style={{ marginBottom: 4 }}>
-                        {item}
-                      </Tag>
-                    ))}
-                  </div>
+                    <div>
+                      <Text strong>Coverage signals</Text>
+                      <div style={{ marginTop: 8 }}>
+                        {product.coverage.map((item) => (
+                          <Tag key={item} style={{ marginBottom: 6 }}>
+                            {item}
+                          </Tag>
+                        ))}
+                      </div>
+                    </div>
 
-                  <Button
-                    type="primary"
-                    block
-                    icon={<FileTextOutlined />}
-                    onClick={() => {
-                      window.open(product.website, '_blank');
-                    }}
-                  >
-                    View Details
-                  </Button>
+                    <Button
+                      type="primary"
+                      block
+                      icon={<FileTextOutlined />}
+                      onClick={() => {
+                        window.open(product.website, '_blank', 'noopener,noreferrer');
+                      }}
+                    >
+                      Open insurer site
+                    </Button>
+                  </Space>
                 </Card>
               </Col>
             ))}
