@@ -2,25 +2,17 @@ services:
   - type: web
     name: insurance-llm
     runtime: docker
-    plan: starter
+    plan: free
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health
-    disk:
-      name: insurance-data
-      mountPath: /data
-      sizeGB: 1
     envVars:
       - key: NODE_ENV
         value: production
       - key: PORT
         value: 3000
       - key: DATABASE_PATH
-        value: /data/insurance.db
+        value: ./data/insurance.db
       - key: GEMINI_API_KEY
         sync: false
       - key: JWT_SECRET
         generateValue: true
-      - key: GOOGLE_CLOUD_STORAGE_BUCKET
-        sync: false
-      - key: GOOGLE_CLOUD_CREDENTIALS_JSON
-        sync: false
